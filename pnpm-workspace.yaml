@@ -2,5 +2,4 @@ allowBuilds:
   esbuild: true
 minimumReleaseAge: 0
 onlyBuiltDependencies:
-  - '@biomejs/biome'
   - esbuild
