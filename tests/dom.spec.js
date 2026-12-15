@@ -21,10 +21,11 @@ test.describe('DOM exercises', () => {
     test('element #change-my-color has its text color set to red', async ({
       page,
     }) => {
-      await expect(page.locator('#change-my-color')).toHaveCSS(
-        'color',
-        'rgb(255, 0, 0)',
-      )
+      // Hint: change the text color of this element, not its background.
+      await expect(
+        page.locator('#change-my-color'),
+        'The text color should be red',
+      ).toHaveCSS('color', 'rgb(255, 0, 0)')
     })
 
     test('element #change-my-color still contains its original text', async ({
@@ -70,12 +71,40 @@ test.describe('DOM exercises', () => {
       await expect(items).toHaveCount(4)
     })
 
-    test('list items are in the correct order', async ({ page }) => {
+    test('list items keep the names and colors from the given array', async ({
+      page,
+    }) => {
+      const users = [
+        { name: `Nico-${Date.now()}`, color: '#123456' },
+        { name: `Lea-${Date.now()}`, color: '#abcdef' },
+      ]
+      // Vite runs the transformed module, not the raw datas.js source.
+      // Replace the array before the exercise imports it.
+      const encodedUsers = JSON.stringify(users).replaceAll('<', '\\u003c')
+      await page.route('**/src/datas.js*', async (route) => {
+        await route.fulfill({
+          contentType: 'text/javascript',
+          body: `export const userList = ${encodedUsers}\n`,
+        })
+      })
+      await page.reload()
+
       const items = page.locator(`${containerSelector} > ul > li`)
-      await expect(items.nth(0)).toHaveText('Toto')
-      await expect(items.nth(1)).toHaveText('Tata')
-      await expect(items.nth(2)).toHaveText('Titi')
-      await expect(items.nth(3)).toHaveText('Tutu')
+      // Hint: read each object's name and color. Do not write the sample names.
+      await expect(
+        items,
+        'The list should contain one item per object',
+      ).toHaveCount(users.length)
+      await expect(items.nth(0)).toHaveText(users[0].name)
+      await expect(items.nth(0)).toHaveCSS(
+        'background-color',
+        'rgb(18, 52, 86)',
+      )
+      await expect(items.nth(1)).toHaveText(users[1].name)
+      await expect(items.nth(1)).toHaveCSS(
+        'background-color',
+        'rgb(171, 205, 239)',
+      )
     })
 
     test('Toto has correct background color (#ff6b81)', async ({ page }) => {

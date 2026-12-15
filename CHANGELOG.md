@@ -1,5 +1,64 @@
 # Changelog
 
+## [1.3.26](https://github.com/jobtrek/ex-js/compare/v1.3.25...v1.3.26) (2026-12-15)
+
+
+### Build System
+
+* **deps-dev:** bump the development-dependencies group across 1 directory with 6 updates ([#457](https://github.com/jobtrek/ex-js/issues/457)) ([86aeb44](https://github.com/jobtrek/ex-js/commit/86aeb445eb41866e750413f7972cffa6b32fbc7b))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#458](https://github.com/jobtrek/ex-js/issues/458)) ([b01749b](https://github.com/jobtrek/ex-js/commit/b01749b4e70880694359e80ca7cbcb935c128492))
+
+## [1.3.25](https://github.com/jobtrek/ex-js/compare/v1.3.24...v1.3.25) (2026-11-30)
+
+
+### Documentation
+
+* aligh playwright version to 1.65.1 in readme ([ba6e88a](https://github.com/jobtrek/ex-js/commit/ba6e88a02926e0acb541f373c497d1be991cb741))
+
+
+### Build System
+
+* **deps-dev:** bump the development-dependencies group with 4 updates ([#454](https://github.com/jobtrek/ex-js/issues/454)) ([2c30913](https://github.com/jobtrek/ex-js/commit/2c30913bfa031f63c3829aba723cdcd48b1a2f77))
+* **deps:** bump jobtrek/sw-action from 1.8.0 to 1.8.1 ([#453](https://github.com/jobtrek/ex-js/issues/453)) ([6435076](https://github.com/jobtrek/ex-js/commit/6435076854ef83d889ff2e85bb5c96ea1a64e857))
+
+## [1.3.24](https://github.com/jobtrek/ex-js/compare/v1.3.23...v1.3.24) (2026-11-17)
+
+
+### Build System
+
+* **deps-dev:** bump vite ([#451](https://github.com/jobtrek/ex-js/issues/451)) ([aa175e3](https://github.com/jobtrek/ex-js/commit/aa175e3348106609c6742b4b8a6ed87c4a0e196c))
+* **deps:** bump peter-evans/create-pull-request from 8.1.2 to 8.1.3 ([#450](https://github.com/jobtrek/ex-js/issues/450)) ([f2d828c](https://github.com/jobtrek/ex-js/commit/f2d828c96e5575c1ab85ff338ad77c89dd6d4a10))
+
+## [1.3.23](https://github.com/jobtrek/ex-js/compare/v1.3.22...v1.3.23) (2026-11-13)
+
+
+### Documentation
+
+* restore project README on repository landing page ([#448](https://github.com/jobtrek/ex-js/issues/448)) ([76978f0](https://github.com/jobtrek/ex-js/commit/76978f0e105660c30d6d8f3d33004537dae8c782))
+
+## [1.3.22](https://github.com/jobtrek/ex-js/compare/v1.3.21...v1.3.22) (2026-11-13)
+
+
+### Tests
+
+* reject hardcoded browser exercise answers ([#445](https://github.com/jobtrek/ex-js/issues/445)) ([05ade59](https://github.com/jobtrek/ex-js/commit/05ade59eec3494047f2c8304f7b606d83396e094))
+
+
+### Documentation
+
+* align Playwright Docker instructions with 1.65.0 ([#444](https://github.com/jobtrek/ex-js/issues/444)) ([b05c840](https://github.com/jobtrek/ex-js/commit/b05c840622ff3cedb3f2a88565bc4fbbb3eead09))
+
+
+### Build System
+
+* **deps:** update development dependencies and GitHub Actions ([#441](https://github.com/jobtrek/ex-js/issues/441)) ([287fc40](https://github.com/jobtrek/ex-js/commit/287fc40d2df325899029dfa8deb25c74abe765ad))
+* replace Biome with oxlint and oxfmt ([#446](https://github.com/jobtrek/ex-js/issues/446)) ([059722c](https://github.com/jobtrek/ex-js/commit/059722c0b91e8309d7c8192d7356ae2649652eaa)), closes [#327](https://github.com/jobtrek/ex-js/issues/327)
+
+
+### Continuous Integration
+
+* organize checks and support local runners ([#447](https://github.com/jobtrek/ex-js/issues/447)) ([3b58159](https://github.com/jobtrek/ex-js/commit/3b58159592049b51a12c5b96dbca1dbfdfeb57e2))
+
 ## [1.3.21](https://github.com/jobtrek/ex-js/compare/v1.3.20...v1.3.21) (2026-11-03)
 
 

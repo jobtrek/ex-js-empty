@@ -1,4 +1,4 @@
-# JavaScript exercises v1.3.21 <!-- x-release-please-version -->
+# JavaScript exercises v1.3.26 <!-- x-release-please-version -->
 
 > Some basic exercises to discover JS.
 
@@ -21,11 +21,14 @@ pnpm i
 
 [Check here if your distribution does not support playwright](#note-for-distributions-not-directly-supported-by-playwright)
 
-## Formatting
+## Formatting and lint
 
-To maintain a consistent code style, please format your code before each commit by running `pnpm format`.
-> You can ignore the warnings, they will persist until you resolve each exercise.
-> You can also install the [VS Code biome extension](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) to have format on save.
+To maintain a consistent code style, format your code before each commit by running `pnpm format`.
+Check formatting without changing files with `pnpm format:check`.
+
+`pnpm lint` points out mistakes that are easy to miss, such as `==` instead of `===`, `var` instead of `let` or `const`, or a misspelled name.
+> Unfinished exercises can warn about unused parameters. That is expected until the function uses them.
+> Install the [Oxc extension for VS Code](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) to format on save.
 
 ## Simple syntax exercises
 
@@ -57,7 +60,7 @@ Use the `pnpm dev` command to start a local server and see the exercises in your
 You can easily run the playwright server on a Docker container :
 
 ```shell
-docker run --rm --network host --init -it mcr.microsoft.com/playwright:v1.63.0-noble /bin/sh -c "cd /home/pwuser && npx -y playwright@1.63.0 run-server --port 8080"
+docker run --rm --network host --init -it mcr.microsoft.com/playwright:v1.65.1-noble /bin/sh -c "cd /home/pwuser && npx -y playwright@1.65.1 run-server --port 8080"
 ```
 
 This will start a Docker container with the playwright server and all the browsers binary and libraries.

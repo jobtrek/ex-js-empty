@@ -33,8 +33,12 @@ test.describe('Events exercises', () => {
       page.on('dialog', (dialog) => dialog.dismiss())
       await page.locator('#click-me').click()
 
+      // Hint: the new element must be visible. Setting display:none still fails.
       const clickedEl = page.getByText('clicked', { exact: true })
-      await expect(clickedEl).toHaveCount(1)
+      await expect(
+        clickedEl,
+        'One visible "clicked" element is missing',
+      ).toHaveCount(1)
       await expect(clickedEl).toBeVisible()
     })
 
@@ -65,26 +69,16 @@ test.describe('Events exercises', () => {
     test('pressing Enter triggers an alert with the input value', async ({
       page,
     }) => {
+      const typed = `typed-${Date.now()}`
       const input = page.getByLabel('Input write-some-text')
-      await input.fill('bonjour')
+      await input.fill(typed)
 
       const dialogPromise = page.waitForEvent('dialog', async (dialog) => {
-        expect(dialog.message()).toBe('bonjour')
-        await dialog.dismiss()
-        return true
-      })
-      await input.press('Enter')
-      await dialogPromise
-    })
-
-    test('alert contains the exact text typed by the user', async ({
-      page,
-    }) => {
-      const input = page.getByLabel('Input write-some-text')
-      await input.fill('hello world 123')
-
-      const dialogPromise = page.waitForEvent('dialog', async (dialog) => {
-        expect(dialog.message()).toBe('hello world 123')
+        // Hint: the alert text is the current input value, not a fixed word.
+        expect(
+          dialog.message(),
+          'The alert should contain exactly what was typed',
+        ).toBe(typed)
         await dialog.dismiss()
         return true
       })
@@ -206,46 +200,102 @@ test.describe('Events exercises', () => {
       page,
     }) => {
       const coords = page.locator('#mouse-coordinates')
+      const first = { x: 173, y: 241 }
+      const second = { x: 419, y: 88 }
 
-      await page.mouse.move(200, 200)
-      await expect(coords).toHaveText('x: 200, y: 200')
+      await page.mouse.move(first.x, first.y)
+      // Hint: read pageX and pageY from the event. A fixed string will not match.
+      await expect(
+        coords,
+        'The text should follow the first mouse position',
+      ).toHaveText(`x: ${first.x}, y: ${first.y}`)
 
-      await page.mouse.move(457, 384)
-      await expect(coords).toHaveText('x: 457, y: 384')
+      await page.mouse.move(second.x, second.y)
+      await expect(
+        coords,
+        'The text should update when the mouse moves again',
+      ).toHaveText(`x: ${second.x}, y: ${second.y}`)
     })
   })
 
   test.describe('hoverFocusAndBlur', () => {
     const defaultBorderColor = 'rgb(100, 149, 237)'
+    // Not the texts from index.html. A solution that writes those strings back
+    // on mouseout will fail: the originals have to be saved when hover starts.
+    const seededLabels = [
+      `First label ${Date.now()}`,
+      `Second label ${Date.now()}`,
+    ]
+
+    test.beforeEach(async ({ page }) => {
+      await page.locator('#focus-me').evaluate((input, texts) => {
+        for (const [index, label] of [...input.labels].entries()) {
+          label.textContent = texts[index]
+          // Keep the input still when hover text changes the label's length.
+          label.style.display = 'inline-block'
+          label.style.width = '300px'
+        }
+      }, seededLabels)
+    })
 
     test('hovering the input changes all labels to "Yes, you hover me !"', async ({
       page,
     }) => {
+      // Hint: both labels of #focus-me change, not only the first one.
       await page.locator('#focus-me').hover()
-      await expect(page.getByText('Yes, you hover me !')).toHaveCount(2)
+      await expect(
+        page.getByText('Yes, you hover me !', { exact: true }),
+        'Both labels should show the hover text',
+      ).toHaveCount(2)
+      await expect(page.getByText(seededLabels[0])).toHaveCount(0)
     })
 
-    test('moving the mouse away restores original label text', async ({
+    test('moving the mouse away restores the labels captured at hover time', async ({
       page,
     }) => {
-      await test.step('verify initial labels', async () => {
-        await expect(page.getByText('Focus me :')).toHaveCount(1)
-        await expect(
-          page.getByText('A second label ! just for fun'),
-        ).toHaveCount(1)
+      const input = page.locator('#focus-me')
+      const labels = input.locator('xpath=../label')
+
+      await test.step('the page starts with the labels that were already there', async () => {
+        await expect(labels).toHaveText(seededLabels)
       })
 
-      await test.step('hover to change labels', async () => {
-        await page.locator('#focus-me').hover()
-        await expect(page.getByText('Yes, you hover me !')).toHaveCount(2)
+      await test.step('hover replaces every label', async () => {
+        await input.hover()
+        await expect(labels).toHaveText([
+          'Yes, you hover me !',
+          'Yes, you hover me !',
+        ])
       })
 
-      await test.step('move mouse away to restore labels', async () => {
+      await test.step('leaving the input puts each saved label back, in order', async () => {
+        // Hint: the restored text is whatever was in the label before hover,
+        // not a string copied from the HTML file.
         await page.mouse.move(0, 0)
-        await expect(page.getByText('Focus me :')).toHaveCount(1)
+        const restored = await labels.allTextContents()
+        expect(
+          restored,
+          'Each label should get back the text it had before hover. Save those texts when hover starts.',
+        ).toEqual(seededLabels)
+      })
+
+      await test.step('another hover cycle remembers the current labels', async () => {
+        const updatedLabels = seededLabels.map((text) => `Updated ${text}`)
+        await labels.evaluateAll((elements, texts) => {
+          elements.forEach((label, index) => {
+            label.textContent = texts[index]
+          })
+        }, updatedLabels)
+        await input.hover()
+        await expect(labels).toHaveText([
+          'Yes, you hover me !',
+          'Yes, you hover me !',
+        ])
+        await page.mouse.move(0, 0)
         await expect(
-          page.getByText('A second label ! just for fun'),
-        ).toHaveCount(1)
+          labels,
+          'Restore the labels from this hover cycle, not an earlier one',
+        ).toHaveText(updatedLabels)
       })
     })
 
@@ -317,6 +367,7 @@ test.describe('Events exercises', () => {
       page,
     }) => {
       const input = page.locator('#focus-me')
+      const labels = input.locator('xpath=../label')
 
       await test.step('focus and type to trigger input event', async () => {
         await input.focus()
@@ -327,18 +378,21 @@ test.describe('Events exercises', () => {
         await page.getByLabel('Add text to list :').focus()
       })
 
-      await test.step('verify labels text color matches the new border color', async () => {
+      await test.step('verify every label text color matches the new border color', async () => {
         const newBorderColor = await input.evaluate(
           (el) => getComputedStyle(el).borderColor,
         )
-        await expect(page.getByText('Focus me :')).toHaveCSS(
-          'color',
-          newBorderColor,
-        )
-        await expect(page.getByText('A second label ! just for fun')).toHaveCSS(
-          'color',
-          newBorderColor,
-        )
+        // Hint: both labels of this input change, and the color is the one
+        // restored on blur, not the temporary focus color.
+        await expect(labels).toHaveCount(2)
+        await expect(
+          labels.nth(0),
+          'First label color does not match the new default border',
+        ).toHaveCSS('color', newBorderColor)
+        await expect(
+          labels.nth(1),
+          'Second label color does not match the new default border',
+        ).toHaveCSS('color', newBorderColor)
       })
     })
   })
